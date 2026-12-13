@@ -1,0 +1,15 @@
+# 1. Cloner le depot du groupe (ou ouvrir ton clone existant)
+git clone https://github.com/<ORGANISATION_OU_COMPTE>/smart-grid-big-data-groupe.git
+cd smart-grid-big-data-groupe
+git pull
+
+# 2. Copier le contenu du dossier "GitHub_P4" a la racine du depot
+#    (dags/, airflow/, spark/, dashboard/, docs/, spark_jobs/export_postgres.py, docker-compose.yml, README_tache4.md)
+
+# 3. Verifier ce qui change
+git status
+
+# 4. Envoyer
+git add dags airflow spark dashboard docs spark_jobs/export_postgres.py docker-compose.yml README_tache4.md
+git commit -m "Tache 4 : orchestration Airflow, export PostgreSQL et dashboard Streamlit"
+git push
