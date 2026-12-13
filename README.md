@@ -39,7 +39,7 @@ Résultats obtenus : 3 jours / 48 profils / 117 anomalies.
 Projet de groupe ISSE-03 :
 - **Imad Addioui** — Tâche 3 : Traitements Spark (Spark SQL, DataFrames, MLlib)
 - Ilhame Benazzouz
-- Asmae Nassif
+- Asma Nassif
 - Youness Ezzaidy
 - Nada Bermil
 
