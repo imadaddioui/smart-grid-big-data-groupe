@@ -1,49 +1,56 @@
-# Tâche 3 — Traitements Spark — Smart Grid (Big Data)
+\# Ingestion Kafka : Smart Grid (ISSE-03)
 
-Projet de groupe ISSE-03 — Master 2 IISE, Université Ibn Zohr
-Ma partie : Tâche 3 — Traitements Spark à partir de la table Hudi Silver.
 
-## Ce que fait cette tâche
-À partir de la table Hudi Silver, ce job produit les données analytiques Gold :
-1. **Spark SQL** : consommation quotidienne par jour, groupe ACORN et tarif (volume, compteurs, somme, moyenne et pic).
-2. **Spark DataFrames** : caractéristiques de consommation par compteur (moyenne, écart-type, pic, profils jour/nuit).
-3. **Spark MLlib — KMeans** : regroupement des compteurs en 3 profils, avec standardisation des caractéristiques.
-4. **Détection d'anomalies** : relevés supérieurs à la moyenne du compteur + 3 écarts-types (règle statistique simple, pas une détection de fraude certifiée).
 
-## Fichiers
-```
-├── spark_jobs/
-│   ├── gold.py         # Tâche 3 — traitements Spark (SQL, DataFrames, MLlib)
-│   └── lake_conf.py    # Configuration Spark / Hudi / MinIO utilisée par gold.py
-└── README_tache3.md    # Détails de la tâche (sorties, exécution)
-```
+\## Chaîne
 
-## Pré-requis
-La table Silver doit déjà exister (Tâche 2, par un coéquipier) : exécuter d'abord l'ingestion Kafka puis Bronze et Silver.
-Environnement : Docker, Spark 3.5.1 (Java 17), Hudi 0.15.0, MinIO.
+simulateur.py → MQTT (Mosquitto) → passerelle.py → Kafka (topic `releves`)
 
-## Exécution
-Depuis le dossier du projet complet :
-```bash
-docker compose exec spark /opt/spark/bin/spark-submit --conf spark.jars.ivy=/tmp/ivy --packages org.apache.hudi:hudi-spark3.5-bundle_2.12:0.15.0 /opt/jobs/gold.py
-```
 
-## Sorties Gold (MinIO, bucket `lake`)
-- `s3a://lake/gold/consommation_quotidienne`
-- `s3a://lake/gold/profils_compteurs`
-- `s3a://lake/gold/anomalies`
 
-Résultats obtenus : 3 jours / 48 profils / 117 anomalies.
+\## Démarrage
 
-## Équipe
-Projet de groupe ISSE-03 :
-- **Imad Addioui** — Tâche 3 : Traitements Spark (Spark SQL, DataFrames, MLlib)
-- Ilhame Benazzouz
-- Asma Nassif
-- Youness Ezzaidy
-- Nada Bermil
+1\. Docker Desktop lancé, puis `docker compose up -d`
 
-Les autres tâches (ingestion Kafka, Bronze/Silver, orchestration Airflow et dashboard) sont poussées par chaque coéquipier dans son propre dépôt.
+2\. Créer le topic (une seule fois) :
 
-## Auteur
-Imad Addioui — Master 2 IISE
+&#x20;  docker exec -it projet-kafka-1 /opt/kafka/bin/kafka-topics.sh --create --topic releves --bootstrap-server localhost:9092
+
+3\. Fenêtre 1 : `python passerelle.py` (TOUJOURS avant le simulateur)
+
+4\. Fenêtre 2 : `python simulateur.py`
+
+
+
+Prérequis : `python -m pip install paho-mqtt kafka-python-ng`
+
+
+
+\## Données
+
+Smart Meters in London (Kaggle), `data/block\_0.csv`.
+
+48 compteurs, 3 jours (1 à 3 janvier 2013), 1 relevé / 30 min = 6912 relevés.
+
+
+
+\## Format des messages
+
+{"meter\_id": "MAC000002", "ts": "2013-01-01 00:00:00", "kwh": 0.219}
+
+
+
+\- meter\_id : identifiant du compteur (texte)
+
+\- ts : horodatage "YYYY-MM-DD HH:MM:SS" (texte)
+
+\- kwh : consommation sur 30 minutes (nombre)
+
+
+
+\## Adresses Kafka
+
+\- Depuis Windows : localhost:9092
+
+\- Depuis un conteneur Docker (Spark, Airflow) : kafka:29092
+
