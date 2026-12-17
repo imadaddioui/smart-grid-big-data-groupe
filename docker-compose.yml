@@ -92,9 +92,22 @@ services:
       sh -c "pip install --no-cache-dir -q -r requirements.txt &&
       streamlit run app.py --server.port 8501 --server.address 0.0.0.0 --browser.gatherUsageStats false"
 
+  grafana:
+    image: grafana/grafana:11.3.0
+    depends_on:
+      - postgres
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/smartgrid.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/etc/grafana/dashboards
+
 volumes:
   airflow_db:
   airflow_logs:
   kafka_data:
   minio_data:
-  ivy_cache:
+  ivy_cache:

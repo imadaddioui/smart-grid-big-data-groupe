@@ -12,6 +12,7 @@ PostgreSQL (déjà dans le docker-compose) sert de couche de service : le dashbo
 - `dashboard/seed_demo.py` : données de démo pour tester le dashboard sans Spark
 - `docker-compose.yml` : services `airflow` et `dashboard` ajoutés
 - `airflow/Dockerfile`, `spark/Dockerfile` : images personnalisées (paquet `docker`, `numpy`)
+- `grafana/` : source de données PostgreSQL et tableau de bord Grafana provisionnés automatiquement
 
 ## DAG `smartgrid_pipeline`
 `verifier_kafka` → `bronze` → `silver` → `gold` → `export_postgres` → `controle_qualite`
@@ -31,7 +32,8 @@ PostgreSQL (déjà dans le docker-compose) sert de couche de service : le dashbo
 1. `docker compose up -d --build` (les images `airflow` et `spark` sont construites : `docker` pour Airflow, `numpy` pour MLlib ; attendre 2 à 3 min ensuite)
 2. Kafka doit contenir les 6912 relevés (passerelle.py puis simulateur.py, voir `README.md`)
 3. Airflow : http://localhost:8080 (`admin` / `admin`) → activer le DAG `smartgrid_pipeline` → **Trigger DAG**
-4. Dashboard : http://localhost:8501
+4. Dashboard Grafana : http://localhost:3000 (`admin` / `admin`), le tableau de bord « Réseau électrique intelligent » s'ouvre directement
+5. Dashboard Streamlit (optionnel) : http://localhost:8501
 
 Le premier passage est long (téléchargement des packages Ivy, dont `org.postgresql:postgresql:42.7.3`).
 
@@ -50,4 +52,11 @@ Les clusters de démo sont des terciles, pas du KMeans : ne pas utiliser ces chi
 - Corrections apportées pendant les tests : `org.apache.kafka.tools.GetOffsetShell` (Kafka 3.8), paquets `hadoop-aws` et `aws-java-sdk-bundle` ajoutés à `spark-submit`, `numpy` ajouté à l'image Spark.
 - `gold.py` écrit dans `gold/consommation_quotidienne`, `gold/profils_compteurs`, `gold/anomalies`. Les dossiers `gold/daily`, `gold/profiles`, `gold/alerts` vus dans MinIO viennent d'une ancienne version : ils ne sont pas lus.
 - Les 48 compteurs de `block_0.csv` sont tous `Std` / `Affluent` : les filtres ACORN et Tarif n'ont qu'une valeur sur ce jeu de données.
+- Mots de passe (admin/admin, postgres/password) : valables pour un TP local uniquement.
 
+## Tableau de bord Grafana
+- La source de données `SmartGrid PostgreSQL` (uid `smartgrid-pg`) et le dashboard sont **provisionnés** au démarrage : rien à configurer à la main.
+- Fichiers : `grafana/provisioning/datasources/postgres.yml`, `grafana/provisioning/dashboards/dashboards.yml`, `grafana/dashboards/smartgrid.json`.
+- Filtres : variables `Groupe ACORN` et `Tarif` (en haut), et sélecteur de période de Grafana (par défaut du 01/01/2013 au 04/01/2013).
+- Panneaux : 5 indicateurs, courbe de charge, consommation quotidienne, top 10 compteurs, profils KMeans (répartition et résumé), anomalies (nuage et tableau), dernière exécution et historique `pipeline_runs`.
+- Si le dashboard est vide : le DAG n'a pas encore été exécuté, ou la période choisie est hors du 01/01/2013 au 03/01/2013.
